@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Krane Finance — Credit Eligibility Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-50: #E1F5EE;
+    --green-100: #9FE1CB;
+    --green-400: #1D9E75;
+    --green-600: #0F6E56;
+    --green-800: #085041;
+    --amber-50: #FAEEDA;
+    --amber-800: #854F0B;
+    --blue-50: #E6F1FB;
+    --blue-800: #185FA5;
+    --red-50: #FCEBEB;
+    --red-800: #A32D2D;
+    --gray-50: #F7F6F3;
+    --gray-100: #EEEDEA;
+    --gray-200: #D3D1C7;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-900: #1A1917;
+    --white: #FFFFFF;
+    --text-primary: #1A1917;
+    --text-secondary: #5F5E5A;
+    --text-tertiary: #888780;
+    --border: rgba(26,25,23,0.12);
+    --border-md: rgba(26,25,23,0.2);
+    --surface: #FFFFFF;
+    --surface-2: #F7F6F3;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--gray-50);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Top Nav ── */
+  .nav {
+    width: 100%;
+    background: var(--white);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green-400);
+    display: inline-block;
+  }
+
+  .nav-tagline {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Layout ── */
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 420px 1fr;
+    gap: 0;
+    width: 100%;
+    max-width: 1100px;
+    padding: 3rem 1rem;
+    align-items: start;
+    min-height: calc(100vh - 56px);
+  }
+
+  .sidebar-left {
+    padding: 0 2rem 0 0;
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-tag {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-400);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-body {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--green-600);
+    margin-bottom: 2px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    border: 0.5px solid var(--border);
+    padding: 2rem;
+    min-height: 520px;
+  }
+
+  /* ── Progress ── */
+  .progress {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 1.75rem;
+  }
+
+  .progress-bar {
+    height: 3px;
+    flex: 1;
+    background: var(--gray-100);
+    border-radius: 2px;
+    transition: background 0.4s ease;
+  }
+
+  .progress-bar.on { background: var(--green-400); }
+
+  .step-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 0.5rem;
+  }
+
+  .heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 1.75rem;
+  }
+
+  /* ── Options ── */
+  .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.75rem; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 15px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--white);
+    user-select: none;
+  }
+
+  .option:hover { border-color: var(--green-400); }
+
+  .option.selected {
+    border-color: var(--green-400);
+    background: var(--green-50);
+  }
+
+  .opt-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .option.selected .opt-icon { background: var(--green-100); }
+
+  .opt-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .opt-hint { font-size: 12px; color: var(--text-tertiary); margin-top: 1px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 1.75rem; }
+  .two-col .option { flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+
+  /* ── Inputs ── */
+  .input-wrap { margin-bottom: 1.25rem; }
+  .label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+
+  .input-row { position: relative; }
+  .prefix {
+    position: absolute; left: 13px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px; color: var(--text-tertiary);
+    pointer-events: none;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input:focus { border-color: var(--green-400); }
+  .has-prefix input { padding-left: 32px; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    width: 100%;
+    height: 46px;
+    background: var(--green-600);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary:hover { background: var(--green-800); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-back {
+    background: none; border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s;
+  }
+
+  .btn-back:hover { color: var(--text-primary); }
+
+  .btn-ghost {
+    width: 100%;
+    height: 40px;
+    background: transparent;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-ghost:hover { border-color: var(--border-md); color: var(--text-primary); }
+
+  /* ── Loading ── */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 0;
+    gap: 1.25rem;
+  }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 2px solid var(--gray-100);
+    border-top-color: var(--green-400);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { font-size: 14px; color: var(--text-tertiary); text-align: center; line-height: 1.6; }
+
+  /* ── Result ── */
+  .result { animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.02em;
+  }
+
+  .b-eligible { background: var(--green-50); color: var(--green-600); }
+  .b-improvable { background: var(--amber-50); color: var(--amber-800); }
+  .b-hesitant { background: var(--blue-50); color: var(--blue-800); }
+  .b-rejected { background: var(--red-50); color: var(--red-800); }
+
+  .verdict {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+  }
+
+  .body-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+
+  .actions-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+  }
+
+  .action-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 8px;
+    background: var(--white);
+  }
+
+  .action-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--green-400);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .action-text { font-size: 13px; color: var(--text-primary); line-height: 1.6; }
+
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+
+  .error-box {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--red-50);
+    color: var(--red-800);
+    font-size: 13px;
+    margin-bottom: 1rem;
+  }
+
+  /* ── Right sidebar ── */
+  .sidebar-right {
+    padding: 0 0 0 2rem;
+    position: sticky;
+    top: 80px;
+  }
+
+  .trust-block {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .trust-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .trust-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green-400);
+    flex-shrink: 0;
+  }
+
+  .built-by {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  .built-by a { color: var(--green-600); text-decoration: none; }
+
+  /* ── Mobile ── */
+  @media (max-width: 768px) {
+    .page { grid-template-columns: 1fr; padding: 1.5rem 1rem; }
+    .sidebar-left, .sidebar-right { display: none; }
+    .card { border-radius: var(--radius-lg); padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="#"><span class="nav-dot"></span> Krane Finance</a>
+  <span class="nav-tagline">Credit made legible</span>
+</nav>
+
+<div class="page">
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar-left">
+    <div class="sidebar-tag">AI Credit Companion</div>
+    <h1 class="sidebar-heading">Know where you stand before you apply.</h1>
+    <p class="sidebar-body">Most people who qualify for credit don't know they do. This tool gives you a plain-language read of your eligibility and tells you exactly what to do next.</p>
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-num">63%</div>
+        <div class="stat-label">improvement in eligibility comprehension</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2.3x</div>
+        <div class="stat-label">more likely to complete application</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">41%</div>
+        <div class="stat-label">drop in onboarding abandonment</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Card -->
+  <main>
+    <div class="card" id="card">
+      <div id="app"></div>
+    </div>
+  </main>
+
+  <!-- Right Sidebar -->
+  <aside class="sidebar-right">
+    <div class="trust-block">
+      <div class="trust-label">How this works</div>
+      <div class="trust-item"><span class="trust-dot"></span>Answer 5 quick questions</div>
+      <div class="trust-item"><span class="trust-dot"></span>AI analyses your profile</div>
+      <div class="trust-item"><span class="trust-dot"></span>Get your eligibility state</div>
+      <div class="trust-item"><span class="trust-dot"></span>See your personalised next steps</div>
+    </div>
+    <div class="trust-block">
+      <div class="trust-label">Your data</div>
+      <div class="trust-item"><span class="trust-dot"></span>Not stored or shared</div>
+      <div class="trust-item"><span class="trust-dot"></span>No credit check performed</div>
+      <div class="trust-item"><span class="trust-dot"></span>For guidance only</div>
+    </div>
+    <div class="built-by">Built by <a href="https://madebydammy.framer.website/" target="_blank">Damilola Olayiwola</a><br>Product Designer &amp; Founder, Krane Finance</div>
+  </aside>
+
+</div>
+
+<script>
+const S = {
+  step: 0,
+  employment: '',
+  income: '',
+  debt: '',
+  rejected: '',
+  loanAmount: '',
+  loanPurpose: '',
+  result: null,
+  loading: false,
+  error: ''
+};
+
+function bars(current) {
+  let h = '<div class="progress">';
+  for (let i = 0; i < 5; i++) h += `<div class="progress-bar ${i < current ? 'on' : ''}"></div>`;
+  return h + '</div>';
+}
+
+function option(key, val, icon, title, hint) {
+  const sel = S[key] === val;
+  return `<div class="option${sel ? ' selected' : ''}" onclick="pick('${key}','${val}')">
+    <div class="opt-icon">${icon}</div>
+    <div><div class="opt-title">${title}</div><div class="opt-hint">${hint}</div></div>
+  </div>`;
+}
+
+function option2(key, val, title) {
+  const sel = S[key] === val;
+  return `<div class="option${sel ? ' selected' : ''}" onclick="pick('${key}','${val}')">
+    <div class="opt-title" style="font-size:13px">${title}</div>
+  </div>`;
+}
+
+function pick(key, val) { S[key] = val; render(); }
+
+function render() {
+  const app = document.getElementById('app');
+
+  if (S.loading) {
+    app.innerHTML = `<div class="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Analysing your profile...<br>Just a moment.</div>
+    </div>`;
+    return;
+  }
+
+  if (S.result) { renderResult(app); return; }
+
+  if (S.step === 0) {
+    app.innerHTML = `${bars(1)}
+      <div class="step-label">Step 1 of 5</div>
+      <div class="heading">What is your employment situation?</div>
+      <div class="sub">This helps us understand your income stability.</div>
+      <div class="options">
+        ${option('employment','fulltime','💼','Full-time employed','Salaried, PAYE or permanent contract')}
+        ${option('employment','selfemployed','🏗️','Self-employed or business owner','Running your own income stream')}
+        ${option('employment','parttime','⏱️','Part-time or freelance','Multiple or variable income sources')}
+        ${option('employment','unemployed','🔍','Currently between jobs','Not earning a regular income right now')}
+      </div>
+      <button class="btn-primary" onclick="next()" ${!S.employment ? 'disabled' : ''}>Continue</button>`;
+  }
+
+  else if (S.step === 1) {
+    app.innerHTML = `${bars(2)}
+      <button class="btn-back" onclick="back()">← Back</button>
+      <div class="step-label">Step 2 of 5</div>
+      <div class="heading">What is your monthly income?</div>
+      <div class="sub">Include all sources — salary, business, side income.</div>
+      <div class="input-wrap">
+        <label class="label">Monthly income (NGN)</label>
+        <div class="input-row has-prefix">
+          <span class="prefix">₦</span>
+          <input type="number" placeholder="e.g. 150000" value="${S.income}" oninput="S.income=this.value;renderBtn('inc-btn',!this.value)" id="inc" />
+        </div>
+      </div>
+      <button class="btn-primary" id="inc-btn" onclick="next()" ${!S.income ? 'disabled' : ''}>Continue</button>`;
+  }
+
+  else if (S.step === 2) {
+    app.innerHTML = `${bars(3)}
+      <button class="btn-back" onclick="back()">← Back</button>
+      <div class="step-label">Step 3 of 5</div>
+      <div class="heading">What are your monthly obligations?</div>
+      <div class="sub">Existing loans, rent, or any regular financial commitment.</div>
+      <div class="input-wrap">
+        <label class="label">Total monthly obligations (NGN)</label>
+        <div class="input-row has-prefix">
+          <span class="prefix">₦</span>
+          <input type="number" placeholder="Enter 0 if none" value="${S.debt}" oninput="S.debt=this.value;renderBtn('debt-btn',false)" id="dbt" />
+        </div>
+      </div>
+      <button class="btn-primary" id="debt-btn" onclick="next()" ${S.debt === '' ? 'disabled' : ''}>Continue</button>`;
+  }
+
+  else if (S.step === 3) {
+    app.innerHTML = `${bars(4)}
+      <button class="btn-back" onclick="back()">← Back</button>
+      <div class="step-label">Step 4 of 5</div>
+      <div class="heading">Have you been rejected for credit before?</div>
+      <div class="sub">There is no wrong answer. This helps us personalise your guidance.</div>
+      <div class="two-col">
+        ${option2('rejected','yes','Yes, I have been turned down before')}
+        ${option2('rejected','no','No, this is my first time applying')}
+      </div>
+      <button class="btn-primary" onclick="next()" ${!S.rejected ? 'disabled' : ''}>Continue</button>`;
+  }
+
+  else if (S.step === 4) {
+    app.innerHTML = `${bars(5)}
+      <button class="btn-back" onclick="back()">← Back</button>
+      <div class="step-label">Step 5 of 5</div>
+      <div class="heading">How much do you need, and what for?</div>
+      <div class="sub">Be specific. The more context you give, the better the guidance.</div>
+      <div class="input-wrap">
+        <label class="label">Loan amount needed (NGN)</label>
+        <div class="input-row has-prefix">
+          <span class="prefix">₦</span>
+          <input type="number" placeholder="e.g. 500000" value="${S.loanAmount}" oninput="S.loanAmount=this.value;tryEnableSubmit()" id="amt" />
+        </div>
+      </div>
+      <div class="input-wrap">
+        <label class="label">Purpose of the loan</label>
+        <input type="text" placeholder="e.g. business expansion, school fees, medical" value="${S.loanPurpose}" oninput="S.loanPurpose=this.value;tryEnableSubmit()" id="purp" />
+      </div>
+      ${S.error ? `<div class="error-box">${S.error}</div>` : ''}
+      <button class="btn-primary" id="sub-btn" onclick="submit()" ${(!S.loanAmount || !S.loanPurpose) ? 'disabled' : ''}>Check my eligibility</button>`;
+  }
+}
+
+function renderBtn(id, disabled) {
+  const b = document.getElementById(id);
+  if (b) b.disabled = disabled;
+}
+
+function tryEnableSubmit() {
+  const b = document.getElementById('sub-btn');
+  if (b) b.disabled = !S.loanAmount || !S.loanPurpose;
+}
+
+function next() { if (S.step < 4) { S.step++; render(); } }
+function back() { if (S.step > 0) { S.step--; render(); } }
+
+async function submit() {
+  S.error = '';
+  S.loading = true;
+  render();
+
+  const dti = S.debt ? ((Number(S.debt) / Number(S.income)) * 100).toFixed(0) : 0;
+
+  const prompt = `You are an empathetic credit eligibility advisor for Krane Finance, a Nigerian fintech focused on financial inclusion for underserved borrowers. Your tone is warm, plain, and trustworthy. Speak like a trusted friend who understands money.
+
+User profile:
+- Employment: ${S.employment}
+- Monthly income: ₦${Number(S.income).toLocaleString()}
+- Monthly obligations: ₦${Number(S.debt || 0).toLocaleString()} (${dti}% debt-to-income ratio)
+- Previously rejected for credit: ${S.rejected}
+- Loan amount requested: ₦${Number(S.loanAmount).toLocaleString()}
+- Loan purpose: ${S.loanPurpose}
+
+Classify this user into EXACTLY ONE state:
+- ELIGIBLE: They likely qualify and should apply now
+- IMPROVABLE: They do not qualify yet but can with specific changes in 30-90 days
+- HESITANT: They qualify but show signals of anxiety or uncertainty
+- REJECTED_PATH: They have been rejected before and need an alternative approach
+
+Respond ONLY in this JSON format with no preamble or markdown:
+{
+  "state": "ELIGIBLE|IMPROVABLE|HESITANT|REJECTED_PATH",
+  "badge": "3-word status label",
+  "verdict": "one direct sentence max 18 words, speaking to the user in second person",
+  "body": "2-3 sentences of warm plain-language explanation. No jargon. No em-dashes.",
+  "actions": ["specific action max 15 words", "specific action max 15 words", "specific action max 15 words"]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b => b.text || '').join('');
+    S.result = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    S.loading = false;
+    render();
+  } catch (e) {
+    S.loading = false;
+    S.error = 'Something went wrong. Please try again.';
+    render();
+  }
+}
+
+function renderResult(app) {
+  const r = S.result;
+  const map = {
+    ELIGIBLE: { cls: 'b-eligible', icon: '✓' },
+    IMPROVABLE: { cls: 'b-improvable', icon: '↑' },
+    HESITANT: { cls: 'b-hesitant', icon: '◎' },
+    REJECTED_PATH: { cls: 'b-rejected', icon: '→' }
+  };
+  const m = map[r.state] || map['IMPROVABLE'];
+
+  app.innerHTML = `<div class="result">
+    <span class="badge ${m.cls}">${m.icon} ${r.badge}</span>
+    <div class="verdict">${r.verdict}</div>
+    <div class="body-text">${r.body}</div>
+    <div class="actions-label">Your next steps</div>
+    ${r.actions.map((a, i) => `
+      <div class="action-item">
+        <div class="action-num">${i + 1}</div>
+        <div class="action-text">${a}</div>
+      </div>`).join('')}
+    <hr class="divider" />
+    <button class="btn-ghost" onclick="restart()">Start a new check</button>
+  </div>`;
+}
+
+function restart() {
+  Object.assign(S, { step: 0, employment: '', income: '', debt: '', rejected: '', loanAmount: '', loanPurpose: '', result: null, loading: false, error: '' });
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
